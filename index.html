@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Campus News Station</title>
+
+<style>
+:root{
+  --bg:#f5f5f7;
+  --text:#1d1d1f;
+  --card:#ffffff;
+}
+body.dark{
+  --bg:#1d1d1f;
+  --text:#f5f5f7;
+  --card:#2c2c2e;
+}
+body{
+  margin:0;
+  font-family:-apple-system;
+  background:var(--bg);
+  color:var(--text);
+  transition:0.4s;
+}
+header{
+  background:linear-gradient(135deg,#1e3a8a,#2563eb);
+  color:white;
+  padding:60px;
+  text-align:center;
+}
+nav{
+  display:flex;
+  justify-content:center;
+  gap:20px;
+  padding:15px;
+  background:var(--card);
+  position:sticky;
+  top:0;
+}
+section{max-width:1100px;margin:auto;padding:40px}
+.card{
+  background:var(--card);
+  border-radius:20px;
+  padding:20px;
+  margin:20px 0;
+  box-shadow:0 10px 30px rgba(0,0,0,0.08);
+  transition:0.3s;
+}
+.card:hover{transform:translateY(-5px)}
+img{width:100%;border-radius:15px}
+button{
+  padding:10px 15px;
+  border:none;
+  border-radius:10px;
+  background:#2563eb;
+  color:white;
+  cursor:pointer;
+}
+input,textarea{
+  width:100%;
+  padding:10px;
+  margin:5px 0;
+  border-radius:10px;
+  border:1px solid #ccc;
+}
+#newsDetail{display:none}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Daily Campus News Station</h1>
+<p>Empowering Voices, Connecting the Campus</p>
+<button onclick="toggleDark()">🌙 Toggle Dark Mode</button>
+</header>
+
+<nav>
+<a href="#news">News</a>
+<a href="#post">Post</a>
+</nav>
+
+<section id="news">
+<h2>Campus News</h2>
+<div id="newsList"></div>
+</section>
+
+<section id="newsDetail">
+<div class="card">
+<h2 id="detailTitle"></h2>
+<img id="detailImg">
+<p id="detailContent"></p>
+<button onclick="back()">Back</button>
+</div>
+</section>
+
+<section id="post">
+<div class="card">
+<h2>Post News</h2>
+<input id="title" placeholder="Title">
+<input id="image" placeholder="Image URL">
+<textarea id="content" placeholder="Content"></textarea>
+<button onclick="addNews()">Publish</button>
+</div>
+</section>
+
+<script>
+let news = JSON.parse(localStorage.getItem('news') || '[]')
+
+function addNews(){
+  news.push({
+    title: title.value,
+    content: content.value,
+    img: image.value
+  })
+  localStorage.setItem('news', JSON.stringify(news))
+  title.value=''
+  content.value=''
+  image.value=''
+  loadNews()
+}
+
+function loadNews(){
+  newsList.innerHTML = news.map((n,i)=>
+  `<div class='card' onclick='openNews(${i})'>
+  <img src='${n.img || "https://via.placeholder.com/400"}'>
+  <h3>${n.title}</h3>
+  <p>${n.content.substring(0,60)}...</p>
+  </div>`).join('')
+}
+
+function openNews(i){
+  newsDetail.style.display='block'
+  detailTitle.innerText=news[i].title
+  detailContent.innerText=news[i].content
+  detailImg.src=news[i].img
+  window.scrollTo({top:0,behavior:'smooth'})
+}
+
+function back(){
+  newsDetail.style.display='none'
+}
+
+function toggleDark(){
+  document.body.classList.toggle('dark')
+}
+
+loadNews()
+</script>
+
+</body>
+</html>
